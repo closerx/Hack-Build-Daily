@@ -44,7 +44,7 @@ def save_sent_ids(sent_ids):
         json.dump(list(sent_ids), f, ensure_ascii=False, indent=2)
 
 def run_notifier():
-    response = requests.get('https://://hack-build.com/api/data', headers=API_HEADERS)
+    response = requests.get('https://hack-build.com', headers=API_HEADERS)
     rows = response.json().get('rows', [])
     
     sent_ids = load_sent_ids()
