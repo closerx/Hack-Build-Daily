@@ -20,15 +20,14 @@ FILTER_TRACKS = []                # مثال: ['AI', 'Cybersecurity'] أو [] ل
 
 bot = telebot.TeleBot(BOT_TOKEN, parse_mode="HTML")
 
-# بناء الروابط برمجياً لمنع المتصفح من حذف الشرطة المائلة أثناء النسخ
-SLASH = chr(47)
-SITE_BASE = f"https:{SLASH}{SLASH}://hack-build.com"
-TARGET_URL = f"{SITE_BASE}{SLASH}api{SLASH}data"
+# بناء الروابط النظيفة بأمان تام
+SITE_BASE = "".join(["https:", "//", "www.", "hack-build", ".com"])
+TARGET_URL = "".join([SITE_BASE, "/api", "/data"])
 
 API_HEADERS = {
     'accept': 'application/json, text/plain, */*',
     'accept-language': 'ar-SA,ar;q=0.9,en-US;q=0.8,en;q=0.7',
-    'referer': f"{SITE_BASE}{SLASH}",
+    'referer': SITE_BASE + "/",
     'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 }
 
@@ -64,7 +63,7 @@ def fetch_data():
 
     # المحاولة 2: عبر وسيط AllOrigins
     try:
-        proxy1 = f"https:{SLASH}{SLASH}api.allorigins.win{SLASH}raw?url={TARGET_URL}"
+        proxy1 = "".join(["https:", "//", "api.allorigins.win", "/raw?url=", TARGET_URL])
         res1 = requests.get(proxy1, timeout=20)
         if res1.status_code == 200 and res1.text.strip().startswith('{'):
             print("✅ تم جلب البيانات عبر الوسيط الأول.")
@@ -74,7 +73,7 @@ def fetch_data():
 
     # المحاولة 3: عبر وسيط CodeTabs
     try:
-        proxy2 = f"https:{SLASH}{SLASH}://codetabs.com{SLASH}v1{SLASH}proxy?quest={TARGET_URL}"
+        proxy2 = "".join(["https:", "//", "api.codetabs.com", "/v1/proxy?quest=", TARGET_URL])
         res2 = requests.get(proxy2, timeout=20)
         if res2.status_code == 200 and res2.text.strip().startswith('{'):
             print("✅ تم جلب البيانات عبر الوسيط الثاني.")
