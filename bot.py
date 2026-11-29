@@ -20,10 +20,15 @@ FILTER_TRACKS = []                # مثال: ['AI', 'Cybersecurity'] أو [] ل
 
 bot = telebot.TeleBot(BOT_TOKEN, parse_mode="HTML")
 
+# بناء الروابط برمجياً لمنع المتصفح من حذف الشرطة المائلة أثناء النسخ
+SLASH = chr(47)
+SITE_BASE = f"https:{SLASH}{SLASH}://hack-build.com"
+TARGET_URL = f"{SITE_BASE}{SLASH}api{SLASH}data"
+
 API_HEADERS = {
     'accept': 'application/json, text/plain, */*',
     'accept-language': 'ar-SA,ar;q=0.9,en-US;q=0.8,en;q=0.7',
-    'referer': 'https://hack-build.com',
+    'referer': f"{SITE_BASE}{SLASH}",
     'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 }
 
@@ -44,41 +49,40 @@ def save_sent_ids(sent_ids):
     with open(SENT_FILE, 'w', encoding='utf-8') as f:
         json.dump(list(sent_ids), f, ensure_ascii=False, indent=2)
 
-# --- دالة جلب البيانات بثلاث طرق لتجاوز حظر السيرفرات ---
 def fetch_data():
-    target_url = 'https://hack-build.comapi/data'
+    print(f"جاري الاتصال بالرابط: {TARGET_URL}")
     
-    # الطريقة 1: الاتصال المباشر
+    # المحاولة 1: الاتصال المباشر
     try:
-        res = requests.get(target_url, headers=API_HEADERS, timeout=15)
+        res = requests.get(TARGET_URL, headers=API_HEADERS, timeout=15)
         if res.status_code == 200 and res.text.strip().startswith('{'):
             print("✅ تم جلب البيانات عبر الاتصال المباشر.")
             return res.json()
-        print(f"⚠️ الاتصال المباشر لم ينجح (Status: {res.status_code})، جاري تجربة البديل الأول...")
+        print(f"⚠️ الاتصال المباشر لم ينجح (Status: {res.status_code})")
     except Exception as e:
         print(f"⚠️ خطأ في الاتصال المباشر: {e}")
 
-    # الطريقة 2: عبر وسيط AllOrigins
+    # المحاولة 2: عبر وسيط AllOrigins
     try:
-        proxy1 = f"https://allorigins.win{target_url}"
+        proxy1 = f"https:{SLASH}{SLASH}api.allorigins.win{SLASH}raw?url={TARGET_URL}"
         res1 = requests.get(proxy1, timeout=20)
         if res1.status_code == 200 and res1.text.strip().startswith('{'):
-            print("✅ تم جلب البيانات عبر الوسيط الأول (AllOrigins).")
+            print("✅ تم جلب البيانات عبر الوسيط الأول.")
             return res1.json()
     except Exception as e:
         print(f"⚠️ فشل الوسيط الأول: {e}")
 
-    # الطريقة 3: عبر وسيط CodeTabs
+    # المحاولة 3: عبر وسيط CodeTabs
     try:
-        proxy2 = f"https://codetabs.com{target_url}"
+        proxy2 = f"https:{SLASH}{SLASH}://codetabs.com{SLASH}v1{SLASH}proxy?quest={TARGET_URL}"
         res2 = requests.get(proxy2, timeout=20)
         if res2.status_code == 200 and res2.text.strip().startswith('{'):
-            print("✅ تم جلب البيانات عبر الوسيط الثاني (CodeTabs).")
+            print("✅ تم جلب البيانات عبر الوسيط الثاني.")
             return res2.json()
     except Exception as e:
         print(f"⚠️ فشل الوسيط الثاني: {e}")
 
-    raise RuntimeError("❌ تعذر جلب البيانات من جميع المصادر. قد يكون الموقع في وضع الصيانة.")
+    raise RuntimeError("❌ تعذر جلب البيانات من جميع المصادر.")
 
 def run_notifier():
     raw_data = fetch_data()
@@ -92,7 +96,6 @@ def run_notifier():
         opp_id = item.get('id')
         data = item.get('data', {})
 
-        # استبعاد المرسل سابقاً أو غير المتاح أو المنتهي
         if not opp_id or opp_id in sent_ids:
             continue
         if data.get('status') != 'published' or 'withdrawnAt' in data or data.get('closedNow', False):
@@ -100,7 +103,6 @@ def run_notifier():
         if (data.get('regClose') and data.get('regClose') < today) or (data.get('end') and data.get('end') < today):
             continue
 
-        # تطبيق فلاترك المحددة
         if FILTER_SAUDI_ONLY:
             if not (data.get('scope') == 'local' or data.get('city') in SAUDI_CITIES):
                 continue
@@ -113,14 +115,13 @@ def run_notifier():
             if not opp_tracks.intersection(set(FILTER_TRACKS)):
                 continue
 
-        # تجهيز نص الرسالة
         title = data.get('title', 'بدون عنوان')
         opp_type = TYPE_NAMES.get(data.get('type'), data.get('type', 'فرصة'))
         mode = MODE_NAMES.get(data.get('mode'), data.get('mode', 'غير محدد'))
         city = f" ({data.get('city')})" if data.get('city') else ""
         start = data.get('start') or data.get('regOpen') or 'غير محدد'
         end = data.get('end') or data.get('regClose') or 'غير محدد'
-        url = data.get('src', 'https://hack-build.com')
+        url = data.get('src', SITE_BASE)
 
         msg = (
             f"🚨 <b>فرصة جديدة مطابقة لاختياراتك!</b>\n\n"
@@ -138,7 +139,7 @@ def run_notifier():
             bot.send_message(CHAT_ID, msg, reply_markup=markup, disable_web_page_preview=True)
             sent_ids.add(opp_id)
             new_count += 1
-            time.sleep(1.5) # فاصل زمني لتجنب تقييد تيليجرام عند إرسال عدة رسائل
+            time.sleep(1.5)
         except Exception as e:
             print(f"❌ فشل إرسال ({title}): {e}")
 
