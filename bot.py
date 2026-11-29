@@ -13,8 +13,8 @@ SENT_FILE = "sent_opportunities.json"
 
 # ================= 2. إعدادات الفلترة الخاصة بك =================
 FILTER_SAUDI_ONLY = True          # True = السعودية فقط | False = السعودية والعالم
-FILTER_MODE = None                # 'online' أونلاين | 'inperson' حضوري | None للكل
-FILTER_TYPE = 'hackathons'        # 'hackathons' هاكاثونات | 'challenges' تحديات | 'bootcamps' معسكرات | None للكل
+FILTER_MODE = "online"              # 'online' أونلاين | 'inperson' حضوري | None للكل
+FILTER_TYPE = None        # 'hackathons' هاكاثونات | 'challenges' تحديات | 'bootcamps' معسكرات | None للكل
 FILTER_TRACKS = []                # مثال: ['AI', 'Cybersecurity'] أو [] للكل
 # ================================================================
 
