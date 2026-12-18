@@ -13,51 +13,43 @@ headers = {
 response = requests.get('https://www.hack-build.com/api/data', headers=headers, timeout=20)
 raw_data = response.json()
 
-TYPE_NAMES = {
-    'hackathons': 'هاكاثون',
-    'challenges': 'تحدي',
-    'bootcamps': 'معسكر'
-}
+TYPE_NAMES = {'hackathons': 'هاكاثون', 'challenges': 'تحدي', 'bootcamps': 'معسكر'}
+MODE_NAMES = {'online': 'أونلاين', 'inperson': 'حضوري'}
 
-MODE_NAMES = {
-    'online': 'أونلاين',
-    'inperson': 'حضوري'
-}
+def get_ar_en(arr):
+    # t و og و ab كلها على شكل [عربي، انجليزي]
+    if isinstance(arr, list) and len(arr) > 0:
+        return arr[0] or "غير محدد"
+    if isinstance(arr, str):
+        return arr
+    return "غير محدد"
 
-def filter_opportunities(rows, mode=None, opp_type=None, scope=None, only_open=True):
-    results = []
-    for item in rows:
-        data = item.get('data', {})
-        
-        if mode and data.get('mode') != mode:
-            continue
-        if opp_type and data.get('type') != opp_type:
-            continue
-        if scope and data.get('scope') != scope:
-            continue
-        if only_open and data.get('closedNow', False):
-            continue
-            
-        clean_item = {
-            'title': data.get('title', 'غير محدد'),
-            'start': data.get('start', 'غير محدد'),
-            'end': data.get('end', 'غير محدد'),
-            'type': TYPE_NAMES.get(data.get('type'), data.get('type')),
-            'mode': MODE_NAMES.get(data.get('mode'), data.get('mode')),
-            'url': data.get('src', 'لا يوجد رابط')
-        }
-        results.append(clean_item)
-    return results
+filtered = []
+for item in raw_data.get('rows', []):
+    data = item.get('data', {})
 
-filtered = filter_opportunities(
-    raw_data.get('rows', []), 
-    mode='online',
-    opp_type="",
-    scope='local',
-    only_open=True
-)
+    if data.get('mode') != 'online':
+        continue
+    if data.get('scope') != 'local':
+        continue
+    if data.get('closedNow', False):
+        continue
 
-# حفظ في ملف JSON عشان المهمة اليومية تقراه
+    filtered.append({
+        'title': get_ar_en(data.get('t')),
+        'title_en': data.get('t', ["", ""])[1] if isinstance(data.get('t'), list) and len(data.get('t')) > 1 else "",
+        'organizer': get_ar_en(data.get('og')),
+        'type': TYPE_NAMES.get(data.get('type'), data.get('type')),
+        'mode': MODE_NAMES.get(data.get('mode'), data.get('mode')),
+        'city': data.get('city', 'غير محدد'),
+        'start': data.get('start', 'غير محدد'),
+        'end': data.get('end', 'غير محدد'),
+        'regClose': data.get('regClose', 'غير محدد'),
+        'fee': data.get('fee', 'غير محدد'),
+        'desc': get_ar_en(data.get('ab')),
+        'url': data.get('src', 'لا يوجد رابط')
+    })
+
 out = {
     "updated_at": datetime.now(timezone.utc).isoformat(),
     "source": "hack-build.com",
@@ -69,10 +61,6 @@ out = {
 with open("hackathons.json", "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=2)
 
-print(f"تم العثور على {len(filtered)} فرصة مطابقة.")
-for opp in filtered:
-    print(f"العنوان: {opp['title']}")
-    print(f"يبدأ في: {opp['start']} | ينتهي في: {opp['end']}")
-    print(f"النوع: {opp['type']} | الحضور: {opp['mode']}")
-    print(f"الرابط: {opp['url']}")
-    print("-" * 50)
+print(f"تم العثور على {len(filtered)} فرصة")
+for o in filtered:
+    print(f"{o['title']} | {o['organizer']} | {o['start']} -> {o['end']} | التسجيل يقفل: {o['regClose']} | {o['fee']}")
