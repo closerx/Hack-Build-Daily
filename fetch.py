@@ -1,58 +1,67 @@
 import requests, json
 from datetime import datetime, timezone
 
-BASE = "https://hack-build.com"
-HEADERS = {
-    "accept": "application/json",
-    "user-agent": "Mozilla/5.0",
-    "referer": "https://hack-build.com/#/explore?mode=online&scope=global",
+headers = {
+    'authority': 'www.hack-build.com',
+    'accept': '*/*',
+    'accept-language': 'ar-SA,ar;q=0.9,en-SA;q=0.8,en;q=0.7,en-US;q=0.6',
+    'content-type': 'application/json',
+    'referer': 'https://www.hack-build.com/',
+    'user-agent': 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36',
 }
 
-# جرب أكثر من endpoint لأن endpoint الـ explore مو مؤكد 100%
-ENDPOINTS = [
-    "/api/data?mode=online&scope=global",
-    "/api/explore?mode=online&scope=global",
-    "/api/hackathons?mode=online&scope=global",
-    "/api/data?me=0",
-]
+response = requests.get('https://www.hack-build.com/api/data', headers=headers, timeout=20)
+raw_data = response.json()
 
-items = []
-used = ""
+TYPE_NAMES = {
+    'hackathons': 'هاكاثون',
+    'challenges': 'تحدي',
+    'bootcamps': 'معسكر'
+}
 
-for ep in ENDPOINTS:
-    try:
-        r = requests.get(BASE + ep, headers=HEADERS, timeout=20)
-        if r.status_code == 200:
-            data = r.json()
-            # حاول تلقى القائمة داخل الـ JSON مهما كان اسمها
-            if isinstance(data, list):
-                items = data
-            elif isinstance(data, dict):
-                items = data.get("items") or data.get("data") or data.get("hackathons") or data.get("results") or []
-            if items:
-                used = ep
-                break
-    except Exception as e:
-        print(f"failed {ep}: {e}")
+MODE_NAMES = {
+    'online': 'أونلاين',
+    'inperson': 'حضوري'
+}
 
-# فلترة: عن بُعد وعالمي فقط
-filtered = []
-for it in items:
-    if not isinstance(it, dict):
-        continue
-    mode = str(it.get("mode", "")).lower()
-    scope = str(it.get("scope", "")).lower()
-    # إذا الموقع ما يرسل mode/scope في كل عنصر، نقبل الكل ونفلتر بعدين
-    if mode and mode not in ["online", "remote", "virtual"]:
-        continue
-    if scope and scope not in ["global", "worldwide", "international"]:
-        continue
-    filtered.append(it)
+def filter_opportunities(rows, mode=None, opp_type=None, scope=None, only_open=True):
+    results = []
+    for item in rows:
+        data = item.get('data', {})
+        
+        if mode and data.get('mode') != mode:
+            continue
+        if opp_type and data.get('type') != opp_type:
+            continue
+        if scope and data.get('scope') != scope:
+            continue
+        if only_open and data.get('closedNow', False):
+            continue
+            
+        clean_item = {
+            'title': data.get('title', 'غير محدد'),
+            'start': data.get('start', 'غير محدد'),
+            'end': data.get('end', 'غير محدد'),
+            'type': TYPE_NAMES.get(data.get('type'), data.get('type')),
+            'mode': MODE_NAMES.get(data.get('mode'), data.get('mode')),
+            'url': data.get('src', 'لا يوجد رابط')
+        }
+        results.append(clean_item)
+    return results
 
+filtered = filter_opportunities(
+    raw_data.get('rows', []), 
+    mode='online',
+    opp_type="",
+    scope='local',
+    only_open=True
+)
+
+# حفظ في ملف JSON عشان المهمة اليومية تقراه
 out = {
     "updated_at": datetime.now(timezone.utc).isoformat(),
     "source": "hack-build.com",
-    "endpoint_used": used,
+    "filter": "mode=online & scope=local",
     "count": len(filtered),
     "items": filtered
 }
@@ -60,4 +69,10 @@ out = {
 with open("hackathons.json", "w", encoding="utf-8") as f:
     json.dump(out, f, ensure_ascii=False, indent=2)
 
-print(f"Saved {len(filtered)} items from {used}")
+print(f"تم العثور على {len(filtered)} فرصة مطابقة.")
+for opp in filtered:
+    print(f"العنوان: {opp['title']}")
+    print(f"يبدأ في: {opp['start']} | ينتهي في: {opp['end']}")
+    print(f"النوع: {opp['type']} | الحضور: {opp['mode']}")
+    print(f"الرابط: {opp['url']}")
+    print("-" * 50)
