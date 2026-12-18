@@ -1,7 +1,112 @@
 {
-  "updated_at": "2026-12-18T22:00:44.444287+00:00",
+  "updated_at": "2026-12-18T22:12:34.325040+00:00",
   "source": "hack-build.com",
-  "endpoint_used": "",
-  "count": 0,
-  "items": []
+  "filter": "mode=online & scope=local",
+  "count": 13,
+  "items": [
+    {
+      "title": "غير محدد",
+      "start": "غير محدد",
+      "end": "غير محدد",
+      "type": "تحدي",
+      "mode": "أونلاين",
+      "url": "https://challenges.tuwaiq.edu.sa/hub/activities/9987b95c-ff1c-4805-afbb-6543cc17fc68/view"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2027-01-18",
+      "end": "2027-02-24",
+      "type": "معسكر",
+      "mode": "أونلاين",
+      "url": "https://www.mawhiba.sa/discover-mawhiba/programs/mawhiba-enrichment-program/mawhiba-after-school-enrichment-program/"
+    },
+    {
+      "title": "غير محدد",
+      "start": "غير محدد",
+      "end": "غير محدد",
+      "type": "تحدي",
+      "mode": "أونلاين",
+      "url": "https://challenges.tuwaiq.edu.sa/hub/activities/929ddf04-f580-46e6-94b4-846a4700a0d1/view"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2027-01-01",
+      "end": "2027-01-31",
+      "type": "معسكر",
+      "mode": "أونلاين",
+      "url": "https://jasoor.ejalah.org/"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2027-03-29",
+      "end": "2027-03-31",
+      "type": "تحدي",
+      "mode": "أونلاين",
+      "url": "https://bio-bis.com/en/student-competitions/design-build"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2027-03-20",
+      "end": "2027-05-01",
+      "type": "معسكر",
+      "mode": "أونلاين",
+      "url": "https://www.mawhiba.sa/discover-mawhiba/programs/mawhiba-enrichment-program/mawhiba-skills-enrichment-program/"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2027-01-16",
+      "end": "2027-02-21",
+      "type": "هاكاثون",
+      "mode": "أونلاين",
+      "url": "https://www.aicommunitydays.ai/hackathon/saudi-arabia"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2027-01-13",
+      "end": "2027-01-16",
+      "type": "هاكاثون",
+      "mode": "أونلاين",
+      "url": "https://aia.org.sa/members/tofulathon"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2026-12-27",
+      "end": "2027-01-21",
+      "type": "معسكر",
+      "mode": "أونلاين",
+      "url": "https://athkax.sdaia.gov.sa/programs/91c0eabf-2318-4aaf-95f0-543b14d8d964"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2026-12-27",
+      "end": "2027-01-21",
+      "type": "معسكر",
+      "mode": "أونلاين",
+      "url": "https://athkax.sdaia.gov.sa/programs/44f4a60e-191d-428e-948d-2a69d53d1964"
+    },
+    {
+      "title": "غير محدد",
+      "start": "2027-01-19",
+      "end": "2027-02-11",
+      "type": "معسكر",
+      "mode": "أونلاين",
+      "url": "https://www.mawhiba.sa/discover-mawhiba/programs/mawhiba-enrichment-program/video-game-development-program/"
+    },
+    {
+      "title": "غير محدد",
+      "start": "غير محدد",
+      "end": "غير محدد",
+      "type": "تحدي",
+      "mode": "أونلاين",
+      "url": "https://www.mewa.gov.sa/zarqainitiative/ar/Pages/BlueInnovationSustainability/About.aspx"
+    },
+    {
+      "title": "غير محدد",
+      "start": "غير محدد",
+      "end": "غير محدد",
+      "type": "هاكاثون",
+      "mode": "أونلاين",
+      "url": "https://seu.edu.sa/en/colleges/computing-and-informatics-college/announcement/cci-innovate-hackathon/"
+    }
+  ]
 }
