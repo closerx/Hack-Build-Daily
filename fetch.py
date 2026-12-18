@@ -17,7 +17,6 @@ TYPE_NAMES = {'hackathons': 'هاكاثون', 'challenges': 'تحدي', 'bootcam
 MODE_NAMES = {'online': 'أونلاين', 'inperson': 'حضوري'}
 
 def get_ar_en(arr):
-    # t و og و ab كلها على شكل [عربي، انجليزي]
     if isinstance(arr, list) and len(arr) > 0:
         return arr[0] or "غير محدد"
     if isinstance(arr, str):
@@ -27,14 +26,12 @@ def get_ar_en(arr):
 filtered = []
 for item in raw_data.get('rows', []):
     data = item.get('data', {})
-
     if data.get('mode') != 'online':
         continue
     if data.get('scope') != 'local':
         continue
     if data.get('closedNow', False):
         continue
-
     filtered.append({
         'title': get_ar_en(data.get('t')),
         'title_en': data.get('t', ["", ""])[1] if isinstance(data.get('t'), list) and len(data.get('t')) > 1 else "",
@@ -50,17 +47,41 @@ for item in raw_data.get('rows', []):
         'url': data.get('src', 'لا يوجد رابط')
     })
 
-out = {
-    "updated_at": datetime.now(timezone.utc).isoformat(),
-    "source": "hack-build.com",
-    "filter": "mode=online & scope=local",
-    "count": len(filtered),
-    "items": filtered
-}
+updated = datetime.now(timezone.utc).isoformat()
 
+# 1. حفظ JSON مثل قبل - للنسخة الاحتياطية
 with open("hackathons.json", "w", encoding="utf-8") as f:
-    json.dump(out, f, ensure_ascii=False, indent=2)
+    json.dump({"updated_at": updated, "source": "hack-build.com", "filter": "mode=online & scope=local", "count": len(filtered), "items": filtered}, f, ensure_ascii=False, indent=2)
 
-print(f"تم العثور على {len(filtered)} فرصة")
+# 2. حفظ README.md - هذا اللي أنا أقدر أقراه من البحث
+lines = []
+lines.append("# Hack-Build-Daily - Online + Local")
+lines.append("")
+lines.append(f"Updated at: {updated}")
+lines.append(f"Source: https://hack-build.com/#/explore?mode=online&scope=local")
+lines.append(f"Filter: mode=online & scope=local - open only")
+lines.append(f"Count: {len(filtered)}")
+lines.append("")
+lines.append("| Title | Organizer | Type | Start | End | RegClose | Fee | URL | Desc |")
+lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
 for o in filtered:
-    print(f"{o['title']} | {o['organizer']} | {o['start']} -> {o['end']} | التسجيل يقفل: {o['regClose']} | {o['fee']}")
+    desc = o['desc'].replace("|", "-").replace("\n", " ")[:180]
+    title = o['title'].replace("|", "-")
+    org = o['organizer'].replace("|", "-")
+    lines.append(f"| {title} | {org} | {o['type']} | {o['start']} | {o['end']} | {o['regClose']} | {o['fee']} | {o['url']} | {desc} |")
+lines.append("")
+lines.append("## Details")
+lines.append("")
+for o in filtered:
+    lines.append(f"### {o['title']}")
+    lines.append(f"- Organizer: {o['organizer']}")
+    lines.append(f"- Type: {o['type']} | Mode: {o['mode']} | City: {o['city']}")
+    lines.append(f"- Start: {o['start']} | End: {o['end']} | RegClose: {o['regClose']} | Fee: {o['fee']}")
+    lines.append(f"- Desc: {o['desc']}")
+    lines.append(f"- URL: {o['url']}")
+    lines.append("")
+
+with open("README.md", "w", encoding="utf-8") as f:
+    f.write("\n".join(lines))
+
+print(f"Saved {len(filtered)} to README.md + hackathons.json")
