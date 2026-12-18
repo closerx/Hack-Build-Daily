@@ -21,6 +21,6 @@ jobs:
       - run: |
           git config user.name "bot"
           git config user.email "bot@bot.com"
-          git add hackathons.json
+          git add hackathons.json README.md
           git commit -m "daily update" || echo "no changes"
           git push
